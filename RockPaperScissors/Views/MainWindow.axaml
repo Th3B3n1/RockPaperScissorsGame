@@ -1,0 +1,374 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RockPaperScissors.ViewModels"
+        xmlns:models="using:RockPaperScissors.Models"
+        xmlns:converters="using:RockPaperScissors.Converters"
+        x:Class="RockPaperScissors.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Rock Paper Scissors"
+        Width="980"
+        Height="680"
+        MinWidth="760"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F172A">
+
+  <Window.Resources>
+    <converters:ChoiceToBitmapConverter x:Key="ChoiceToBitmap" />
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#1E293B" />
+      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#2563EB" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="24,12" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3B82F6" />
+    </Style>
+
+    <Style Selector="Button.secondary">
+      <Setter Property="Background" Value="#334155" />
+      <Setter Property="Foreground" Value="#F8FAFC" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="18,10" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#475569" />
+    </Style>
+
+    <Style Selector="Button.choiceCard">
+      <Setter Property="Background" Value="#1E293B" />
+      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.choiceCard:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#273549" />
+      <Setter Property="BorderBrush" Value="#60A5FA" />
+    </Style>
+
+    <Style Selector="Border.outcomeBanner">
+      <Setter Property="Background" Value="#1E293B" />
+      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20,12" />
+    </Style>
+    <Style Selector="Border.outcomeBanner.win">
+      <Setter Property="Background" Value="#064E3B" />
+      <Setter Property="BorderBrush" Value="#10B981" />
+    </Style>
+    <Style Selector="Border.outcomeBanner.loss">
+      <Setter Property="Background" Value="#7F1D1D" />
+      <Setter Property="BorderBrush" Value="#EF4444" />
+    </Style>
+    <Style Selector="Border.outcomeBanner.draw">
+      <Setter Property="Background" Value="#78350F" />
+      <Setter Property="BorderBrush" Value="#F59E0B" />
+    </Style>
+  </Window.Styles>
+
+  <Grid Margin="28">
+    <!-- Main Menu Screen -->
+    <Grid IsVisible="{Binding IsMenuVisible}"
+          VerticalAlignment="Center"
+          HorizontalAlignment="Center"
+          MaxWidth="560">
+      <Border Classes="card" Padding="32">
+        <StackPanel Spacing="24" HorizontalAlignment="Center">
+          <Border CornerRadius="12" ClipToBounds="True" MaxHeight="260">
+            <Image Source="avares://RockPaperScissors/Assets/banner.png"
+                   Stretch="UniformToFill" />
+          </Border>
+
+          <StackPanel Spacing="8" HorizontalAlignment="Center">
+            <TextBlock Text="Rock Paper Scissors"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       Foreground="#F8FAFC"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="Challenge the computer in the classic best-of-wits showdown."
+                       FontSize="15"
+                       Foreground="#94A3B8"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Spacing="12" Width="280" HorizontalAlignment="Center">
+            <Button Classes="primary"
+                    Content="New Game"
+                    FontSize="16"
+                    HorizontalAlignment="Stretch"
+                    Command="{Binding StartNewGameCommand}" />
+            <Button Classes="secondary"
+                    Content="Exit"
+                    FontSize="15"
+                    HorizontalAlignment="Stretch"
+                    Command="{Binding ExitCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Active Game Screen -->
+    <Grid IsVisible="{Binding IsInGame}"
+          RowDefinitions="Auto,Auto,*,Auto">
+      <!-- Top Bar -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,18">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="Rock Paper Scissors"
+                     FontSize="24"
+                     FontWeight="Bold"
+                     Foreground="#F8FAFC"
+                     VerticalAlignment="Center" />
+          <Border Background="#1E293B"
+                  BorderBrush="#334155"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="10,4"
+                  VerticalAlignment="Center">
+            <TextBlock Text="{Binding RoundLabel}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="#93C5FD" />
+          </Border>
+        </StackPanel>
+
+        <Button Grid.Column="1"
+                Classes="secondary"
+                Content="Reset Score"
+                Margin="10,0,0,0"
+                Command="{Binding ResetStatsCommand}" />
+        <Button Grid.Column="2"
+                Classes="secondary"
+                Content="Main Menu"
+                Margin="10,0,0,0"
+                Command="{Binding ReturnToMenuCommand}" />
+      </Grid>
+
+      <!-- Scoreboard -->
+      <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" Margin="0,0,0,18">
+        <Border Grid.Column="0" Classes="card" Padding="14,10" Margin="0,0,6,0">
+          <StackPanel Spacing="2" HorizontalAlignment="Center">
+            <TextBlock Text="WINS" FontSize="11" FontWeight="SemiBold" Foreground="#34D399" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Wins}" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Padding="14,10" Margin="6,0">
+          <StackPanel Spacing="2" HorizontalAlignment="Center">
+            <TextBlock Text="DRAWS" FontSize="11" FontWeight="SemiBold" Foreground="#FBBF24" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Draws}" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card" Padding="14,10" Margin="6,0">
+          <StackPanel Spacing="2" HorizontalAlignment="Center">
+            <TextBlock Text="LOSSES" FontSize="11" FontWeight="SemiBold" Foreground="#F87171" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Losses}" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="3" Classes="card" Padding="14,10" Margin="6,0">
+          <StackPanel Spacing="2" HorizontalAlignment="Center">
+            <TextBlock Text="WIN RATE" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding WinRateText}" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="4" Classes="card" Padding="14,10" Margin="6,0,0,0">
+          <StackPanel Spacing="2" HorizontalAlignment="Center">
+            <TextBlock Text="STREAK / BEST" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" HorizontalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+              <TextBlock Text="{Binding CurrentWinStreak}" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC" />
+              <TextBlock Text="/" FontSize="20" Foreground="#64748B" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding BestWinStreak}" FontSize="20" FontWeight="SemiBold" Foreground="#94A3B8" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Arena -->
+      <Grid Grid.Row="2" RowDefinitions="*,Auto" Margin="0,0,0,18">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*" Margin="0,0,0,14">
+          <!-- Player Card -->
+          <Border Grid.Column="0" Classes="card" Padding="20" Margin="0,0,10,0">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <TextBlock Grid.Row="0"
+                         Text="YOUR MOVE"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="#93C5FD"
+                         HorizontalAlignment="Center" />
+
+              <Grid Grid.Row="1" Margin="0,10">
+                <Border Background="#FFFFFF"
+                        CornerRadius="12"
+                        Padding="12"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding PlayerChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <Image Source="{Binding PlayerChoice, Converter={StaticResource ChoiceToBitmap}}"
+                         MaxWidth="150"
+                         MaxHeight="130"
+                         Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="?"
+                           FontSize="56"
+                           FontWeight="Bold"
+                           Foreground="#475569"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           IsVisible="{Binding PlayerChoice, Converter={x:Static ObjectConverters.IsNull}}" />
+              </Grid>
+
+              <TextBlock Grid.Row="2"
+                         Text="{Binding PlayerChoiceLabel}"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         Foreground="#F8FAFC"
+                         HorizontalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <!-- VS Divider -->
+          <Border Grid.Column="1"
+                  Background="#1E293B"
+                  BorderBrush="#334155"
+                  BorderThickness="1"
+                  CornerRadius="24"
+                  Width="48"
+                  Height="48"
+                  Margin="10,0"
+                  VerticalAlignment="Center">
+            <TextBlock Text="VS"
+                       FontSize="15"
+                       FontWeight="Bold"
+                       Foreground="#CBD5E1"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+
+          <!-- Computer Card -->
+          <Border Grid.Column="2" Classes="card" Padding="20" Margin="10,0,0,0">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <TextBlock Grid.Row="0"
+                         Text="COMPUTER MOVE"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="#FCA5A5"
+                         HorizontalAlignment="Center" />
+
+              <Grid Grid.Row="1" Margin="0,10">
+                <Border Background="#FFFFFF"
+                        CornerRadius="12"
+                        Padding="12"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding ComputerChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <Image Source="{Binding ComputerChoice, Converter={StaticResource ChoiceToBitmap}}"
+                         MaxWidth="150"
+                         MaxHeight="130"
+                         Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="?"
+                           FontSize="56"
+                           FontWeight="Bold"
+                           Foreground="#475569"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           IsVisible="{Binding ComputerChoice, Converter={x:Static ObjectConverters.IsNull}}" />
+              </Grid>
+
+              <TextBlock Grid.Row="2"
+                         Text="{Binding ComputerChoiceLabel}"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         Foreground="#F8FAFC"
+                         HorizontalAlignment="Center" />
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- Outcome Banner -->
+        <Border Grid.Row="1"
+                Classes="outcomeBanner"
+                Classes.win="{Binding IsWinOutcome}"
+                Classes.loss="{Binding IsLossOutcome}"
+                Classes.draw="{Binding IsDrawOutcome}">
+          <TextBlock Text="{Binding StatusMessage}"
+                     FontSize="17"
+                     FontWeight="SemiBold"
+                     Foreground="#F8FAFC"
+                     HorizontalAlignment="Center"
+                     TextAlignment="Center" />
+        </Border>
+      </Grid>
+
+      <!-- Move Selection Buttons -->
+      <Grid Grid.Row="3" ColumnDefinitions="*,*,*" Height="156">
+        <Button Grid.Column="0"
+                Classes="choiceCard"
+                Margin="0,0,8,0"
+                Command="{Binding PlayChoiceCommand}"
+                CommandParameter="{x:Static models:Choice.Rock}">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <Border Background="#FFFFFF" CornerRadius="10" Padding="8" HorizontalAlignment="Center">
+              <Image Source="avares://RockPaperScissors/Assets/rock.png" Width="88" Height="74" Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="Rock (1 / R)" FontSize="15" FontWeight="SemiBold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <Button Grid.Column="1"
+                Classes="choiceCard"
+                Margin="8,0"
+                Command="{Binding PlayChoiceCommand}"
+                CommandParameter="{x:Static models:Choice.Paper}">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <Border Background="#FFFFFF" CornerRadius="10" Padding="8" HorizontalAlignment="Center">
+              <Image Source="avares://RockPaperScissors/Assets/paper.png" Width="88" Height="74" Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="Paper (2 / P)" FontSize="15" FontWeight="SemiBold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <Button Grid.Column="2"
+                Classes="choiceCard"
+                Margin="8,0,0,0"
+                Command="{Binding PlayChoiceCommand}"
+                CommandParameter="{x:Static models:Choice.Scissors}">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <Border Background="#FFFFFF" CornerRadius="10" Padding="8" HorizontalAlignment="Center">
+              <Image Source="avares://RockPaperScissors/Assets/scissors.png" Width="88" Height="74" Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="Scissors (3 / S)" FontSize="15" FontWeight="SemiBold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
